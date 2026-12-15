@@ -112,13 +112,23 @@ def _factor(n, out):
         m = stack.pop()
         if m == 1:
             continue
-        if _is_prime(m):
-            out.append(m)
-            continue
+        # Perfect powers first: cheaper than Miller-Rabin, and rho
+        # is at its slowest exactly on prime squares and cubes.
         r = isqrt(m)
         if r * r == m:
             stack.append(r)
             stack.append(r)
+            continue
+        c = round(m ** (1.0 / 3.0))
+        while c * c * c < m:
+            c += 1
+        while c * c * c > m:
+            c -= 1
+        if c > 1 and c * c * c == m:
+            stack.extend((c, c, c))
+            continue
+        if _is_prime(m):
+            out.append(m)
             continue
         d = _rho(m)
         stack.append(d)
