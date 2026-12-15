@@ -77,12 +77,15 @@ def _rho(n):
             k = 0
             while k < r and g == 1:
                 ys = y
-                step = 128 if r - k > 128 else r - k
+                # Batch 256 differences per gcd: gcd calls dominate
+                # the inner loop, and 256 keeps the replay-on-collision
+                # cost negligible while halving their number.
+                step = 256 if r - k > 256 else r - k
                 for _ in range(step):
                     y = (y * y + c) % n
                     q = q * (x - y) % n
                 g = gcd(q, n)
-                k += 128
+                k += 256
             r <<= 1
         if g == n:
             # The batch caught both factors at once; replay it slowly.
